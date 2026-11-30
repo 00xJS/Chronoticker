@@ -186,12 +186,18 @@ async function loadCatalog() {
 
 async function loadSeries(id) {
     if (SERIES.has(id)) return SERIES.get(id);
-    let out = null;
+    // Only a definite answer is remembered: the series itself, or a 404
+    // saying there is no such file. A dropped connection, a 5xx or a truncated
+    // body is absent for THIS run only — caching that null made one network
+    // blip report "no price data" for the holding until the page was reloaded,
+    // and silently ran every later Sharpe against 0% cash when it hit RF.
+    let out = null, settled = false;
     try {
         const res = await fetch(`data/${encodeURIComponent(id)}.json`);
-        if (res.ok) out = toSeries(await res.json());
-    } catch { /* treated as absent */ }
-    SERIES.set(id, out);
+        if (res.ok) { out = toSeries(await res.json()); settled = true; }
+        else settled = res.status === 404;
+    } catch { /* treated as absent, and retried next time */ }
+    if (settled) SERIES.set(id, out);
     return out;
 }
 
