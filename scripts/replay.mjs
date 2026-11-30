@@ -30,7 +30,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import {
     toSeries, alignSeries, sliceAligned, simulate, metrics, xirr,
-    baseRateSweep, duel, rfOnAxis, cpiOnAxis, deflate, annualizationFor, iso, projectOnAxis,
+    baseRateSweep, duel, rfOnAxis, cpiOnAxis, deflate, realRfOnAxis, annualizationFor, iso, projectOnAxis,
+    parseISO,
 } from '../assets/engine.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -535,6 +536,44 @@ const PROPERTIES = [
                 assert(sw.userStartIndex === userStart,
                     `${days}d: sweep resolved start ${sw.userStartIndex}, user's is ${userStart}`);
             }
+        },
+    },
+    {
+        id: 'duel-cash-is-deflated-once',
+        why: 'The contract the page has to honour when it restates a duel in real terms: idle cash compounds at the NOMINAL bill rate and the wealth series is deflated afterwards. A cash leg grown at the already-real rate is real wealth as it stands, so deflating that as well removes inflation twice. The controller did exactly that, which understated the spread-out side by 12% on 1973-74 and flipped the winner on 2021-23.',
+        needs: ['USMKT', 'RF', 'CPI'],
+        async run(assert) {
+            const { aligned: full } = await block(['USMKT'], null);
+            const aligned = sliceAligned(full, parseISO('1973-01-01'), parseISO('1974-12-31'));
+            const rf = await load('RF');
+            const cpi = await load('CPI');
+            const rfNominal = rfOnAxis({ dates: rf.dates, values: rf.values }, aligned.dates);
+            const cpiAxis = cpiOnAxis({ dates: cpi.dates, values: cpi.values }, aligned.dates);
+            const rfReal = realRfOnAxis(rfNominal, cpiAxis);
+            const n = aligned.dates.length;
+            const inflation = cpiAxis[n - 1] / cpiAxis[0];
+
+            // So many instalments that essentially nothing is ever deployed:
+            // the spread-out side is then a pure cash account.
+            const cashOnly = r => duel(aligned, {
+                weights: { USMKT: 100 }, total: 100000, deployments: 1e12, rfDaily: r,
+            }).dose.final;
+
+            let compounded = 1;
+            for (let i = 1; i < n; i++) compounded *= 1 + rfNominal[i];
+            const nominal = cashOnly(rfNominal);
+            assert(Math.abs(nominal / 100000 / compounded - 1) < 1e-6,
+                `cash did not compound at the nominal bill rate: ${nominal / 100000} vs ${compounded}`);
+
+            // Nominal growth deflated once IS growth at the real rate...
+            const realOnce = nominal / inflation;
+            const atRealRate = cashOnly(rfReal);
+            assert(Math.abs(atRealRate / realOnce - 1) < 1e-6,
+                `real-rate cash ${atRealRate} should equal nominal cash deflated once ${realOnce}`);
+            // ...so deflating THAT again is off by the whole inflation of the window.
+            assert(inflation > 1.15, `1973-74 should carry heavy inflation, got ${inflation}`);
+            assert(realOnce / (atRealRate / inflation) > 1.15,
+                'deflating real-rate cash a second time should visibly understate it');
         },
     },
     {

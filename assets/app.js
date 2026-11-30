@@ -843,7 +843,7 @@ async function run(opts = {}) {
             }
         }
 
-        const ctx = { cfg, aligned, list, ann, rfDaily, cpiAxis, cpiBase, real, bench, benchNote, clamped, dataFrom, dataTo, ids };
+        const ctx = { cfg, aligned, list, ann, rfDaily, rfNominal, cpiAxis, cpiBase, real, bench, benchNote, clamped, dataFrom, dataTo, ids };
 
         // Revealed BEFORE the renderers run, not after. Chart.js measures its
         // canvas at construction, and a canvas inside a [hidden] container
@@ -1323,15 +1323,22 @@ function renderLedger(sim) {
 // ── Duel ────────────────────────────────────────────────────────────
 
 async function runDuel(ctx) {
-    const { cfg, aligned, ann, rfDaily, cpiAxis, cpiBase, real, bench, clamped, ids } = ctx;
+    const { cfg, aligned, ann, rfDaily, rfNominal, cpiAxis, cpiBase, real, bench, clamped, ids } = ctx;
     const weights = {};
     cfg.alloc.forEach(a => weights[a.sym] = a.weight);
 
+    // Idle cash compounds at the NOMINAL bill rate, always. In real mode
+    // `rfDaily` is already inflation-adjusted, and the wealth series is
+    // deflated by the CPI below — feeding the real rate in here took
+    // inflation out of the cash leg twice. On 1979–81 with 36 instalments that
+    // understated the spread-out side by 16%, and on 2021–23 it flipped the
+    // winner. The real series is still the right one for the excess-return
+    // metrics, which are recomputed with it after the restatement.
     const d = duel(aligned, {
         weights, total: cfg.total, deployments: cfg.deployments,
         deploymentDays: 30, rebalanceDays: cfg.rebalance,
         costBps: cfg.costBps, feeBps: cfg.feeBps,
-        annualization: ann, rfDaily,
+        annualization: ann, rfDaily: rfNominal,
     });
 
     // Real mode has to reach the duel too, or the assumption chip says
