@@ -19,6 +19,7 @@
     <meta name="twitter:image" content="https://chronoticker.netlify.app/og.png">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
     <meta name="theme-color" content="#0a0d1c">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
     <link rel="stylesheet" href="assets/deck.css">
     <style>
         /* Guide-only typography. Everything else comes from deck.css, which
@@ -84,7 +85,7 @@
             padding: 16px 17px;
         }
         .compare .a { --tone: var(--accent); }
-        .compare .b { --tone: #5b8def; }
+        .compare .b { --tone: var(--s2); }
         .compare h4 {
             margin: 0 0 8px;
             font-size: 15px;
@@ -113,6 +114,7 @@
         <h1>Guide</h1>
         <div class="spacer"></div>
         <a class="help-link" href="index.html">← Back to the tool</a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Colour theme: auto. Click to change">auto</button>
     </div>
 
     <div class="prose">
@@ -389,5 +391,6 @@
         <a href="https://github.com/00xJS/Chronoticker">GitHub</a>
     </div>
 </div>
+<script src="assets/theme.js"></script>
 </body>
 </html>

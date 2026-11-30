@@ -1581,6 +1581,7 @@ function drawGrowth() {
 }
 
 function drawDuelChart(dates, d) {
+    duelSource = { dates, d };
     destroyChart(duelChart);
     duelChart = null;
     duelChart = renderDuelChart($('duelChart'), $('duelChartLegend'), {
@@ -1597,6 +1598,17 @@ function drawDuelChart(dates, d) {
         valueFormat: moneyFormat,
     });
 }
+
+// A canvas keeps the colours it was built with, so a theme change (the toggle,
+// or the OS flipping while on "auto" — theme.js announces both) rebuilds
+// whichever chart is on screen from the tokens now in force.
+let duelSource = null;
+window.addEventListener('themechange', () => {
+    if (typeof Chart === 'undefined') return;
+    deckChartTheme();
+    if (growthChart) drawGrowth();
+    if (duelChart && duelSource) drawDuelChart(duelSource.dates, duelSource.d);
+});
 
 /**
  * A drag across the plot becomes a custom window and a re-run, so the zoom is

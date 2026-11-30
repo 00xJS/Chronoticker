@@ -1,10 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════════
    Observation Deck — Chronoticker
    Shared by index.html (the workbench) and guide.html (a document).
-   Dark-only by design: no light theme, so `color-scheme: dark` keeps
-   native controls, scrollbars and pickers dark even when the OS
-   prefers light. The @media print block re-points the tokens for
-   paper, because browsers evaluate the print pass as a light context.
+   Dark by default, with a light theme that follows the OS setting
+   unless the visitor picks one with the toggle (data-theme on <html>,
+   saved under localStorage "theme"). `color-scheme` moves with the
+   tokens so native controls, scrollbars and pickers match. The light
+   blocks are screen-only: the @media print block re-points the tokens
+   for paper on its own, because browsers evaluate the print pass as a
+   light context.
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -58,6 +61,11 @@
     --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
     --shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.28);
     --btn-ink: #0a0d1c;
+    /* literals that only read on a dark page, as tokens so light can swap them */
+    --stripe: rgba(255, 255, 255, 0.07);
+    --handle: rgba(10, 13, 28, 0.45);
+    --glow-a: rgba(232, 121, 43, 0.10);
+    --glow-b: rgba(194, 62, 140, 0.09);
 
     /* type */
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
@@ -72,6 +80,90 @@
     --ease: cubic-bezier(0.22, 0.68, 0.36, 1);
     --t-fast: 0.15s;
     --t-med: 0.28s;
+}
+
+/* Light theme. Declared twice with the same values: once for "auto" on a
+   light OS, once for an explicit choice. An explicit data-theme="dark"
+   matches neither, so the :root tokens above win even on a light OS.
+   Accent, status and series colours are darkened so text set in them (and
+   white --btn-ink set ON them) clears 4.5:1 on the light surfaces. */
+@media screen and (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        color-scheme: light;
+        --bg: #f4f5fa;
+        --bg-raised: #ffffff;
+        --card: #ffffff;
+        --card-chrome: #eceef6;
+        --border: rgba(20, 23, 58, 0.12);
+        --border-strong: rgba(20, 23, 58, 0.24);
+        --grid: rgba(20, 23, 58, 0.09);
+        --border-hover: rgba(160, 74, 9, 0.55);
+        --text: #14173a;
+        --muted: #454a6e;
+        --faint: #5a5f84;
+        --accent: #a04a09;
+        --accent-deep: #873c05;
+        --magenta: #a32a72;
+        --live: #0f6b3c;
+        --warn: #7a5600;
+        --down: #b02a2a;
+        --s1: #a04a09;
+        --s2: #2f62d0;
+        --s3: #0f7a44;
+        --s4: #a32a72;
+        --s5: #8a6200;
+        --s6: #6a48d6;
+        --s7: #0a7870;
+        --s8: #c23030;
+        --tag-bg: rgba(160, 74, 9, 0.09);
+        --tag-text: #7a3f08;
+        --shadow: 0 14px 40px rgba(20, 23, 58, 0.12);
+        --shadow-soft: 0 6px 20px rgba(20, 23, 58, 0.08);
+        --btn-ink: #ffffff;
+        --stripe: rgba(20, 23, 58, 0.10);
+        --handle: rgba(255, 255, 255, 0.65);
+        --glow-a: rgba(232, 121, 43, 0.09);
+        --glow-b: rgba(194, 62, 140, 0.06);
+    }
+}
+@media screen {
+    :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f4f5fa;
+        --bg-raised: #ffffff;
+        --card: #ffffff;
+        --card-chrome: #eceef6;
+        --border: rgba(20, 23, 58, 0.12);
+        --border-strong: rgba(20, 23, 58, 0.24);
+        --grid: rgba(20, 23, 58, 0.09);
+        --border-hover: rgba(160, 74, 9, 0.55);
+        --text: #14173a;
+        --muted: #454a6e;
+        --faint: #5a5f84;
+        --accent: #a04a09;
+        --accent-deep: #873c05;
+        --magenta: #a32a72;
+        --live: #0f6b3c;
+        --warn: #7a5600;
+        --down: #b02a2a;
+        --s1: #a04a09;
+        --s2: #2f62d0;
+        --s3: #0f7a44;
+        --s4: #a32a72;
+        --s5: #8a6200;
+        --s6: #6a48d6;
+        --s7: #0a7870;
+        --s8: #c23030;
+        --tag-bg: rgba(160, 74, 9, 0.09);
+        --tag-text: #7a3f08;
+        --shadow: 0 14px 40px rgba(20, 23, 58, 0.12);
+        --shadow-soft: 0 6px 20px rgba(20, 23, 58, 0.08);
+        --btn-ink: #ffffff;
+        --stripe: rgba(20, 23, 58, 0.10);
+        --handle: rgba(255, 255, 255, 0.65);
+        --glow-a: rgba(232, 121, 43, 0.09);
+        --glow-b: rgba(194, 62, 140, 0.06);
+    }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -95,8 +187,8 @@ body::before {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(900px 480px at 15% -10%, rgba(232, 121, 43, 0.10), transparent 60%),
-        radial-gradient(800px 480px at 90% 0%, rgba(194, 62, 140, 0.09), transparent 60%);
+        radial-gradient(900px 480px at 15% -10%, var(--glow-a), transparent 60%),
+        radial-gradient(800px 480px at 90% 0%, var(--glow-b), transparent 60%);
 }
 
 /* --btn-ink, not white: white on the orange accent measures 2.9:1 and
@@ -173,6 +265,24 @@ h1 {
     transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .help-link:hover { border-color: var(--border-hover); color: var(--accent); }
+
+/* Colour theme toggle: auto / light / dark. Same shape as .help-link. */
+.theme-toggle {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.theme-toggle:hover { border-color: var(--border-hover); color: var(--accent); }
 
 /* ── Mode tabs ─────────────────────────────────────────────────── */
 .modes {
@@ -416,7 +526,7 @@ select option { background: var(--bg-raised); color: var(--text); }
     flex: 1 1 auto;
     background: repeating-linear-gradient(
         -45deg, transparent, transparent 5px,
-        rgba(255, 255, 255, 0.07) 5px, rgba(255, 255, 255, 0.07) 10px);
+        var(--stripe) 5px, var(--stripe) 10px);
 }
 .wb-handle {
     position: absolute;
@@ -438,7 +548,7 @@ select option { background: var(--bg-raised); color: var(--text); }
     bottom: 5px;
     width: 3px;
     border-radius: 2px;
-    background: rgba(10, 13, 28, 0.45);
+    background: var(--handle);
     transition: background var(--t-fast) var(--ease), top var(--t-fast) var(--ease),
                 bottom var(--t-fast) var(--ease);
 }
@@ -1357,7 +1467,7 @@ h2 {
     .container { box-shadow: none; border: none; padding: 0; max-width: none; }
     .workbench { display: block; }
     .rail, .launchpad, .rail-foot, .alloc-controls, .share-row,
-    .chart-tools, .chart-hint, .stage-empty, .modes, .help-link { display: none !important; }
+    .chart-tools, .chart-hint, .stage-empty, .modes, .help-link, .theme-toggle { display: none !important; }
     /* Framed like the rail. Without a border and a surface of its own the results
    column ran edge-to-edge on the page background while the rail sat in a card,
    so the two halves of the workbench read as different kinds of thing. The

@@ -51,6 +51,7 @@ FRED's keyless CSV export went the same way for GitHub's runners in August 2026,
 | [`guide.html`](guide.html) | Plain-language explanation of every number and every omission. |
 | [`assets/engine.js`](assets/engine.js) | The simulation and measurement core. ES module, zero deps, imported by both the browser and the test harness — so the site and the tests cannot disagree. |
 | [`assets/deck.css`](assets/deck.css) | Observation Deck theme + components, shared by both pages. |
+| [`assets/theme.js`](assets/theme.js) | The auto / light / dark toggle, shared by both pages. Fires `themechange` so the charts redraw. |
 | [`data/catalog.json`](data/catalog.json) | The instrument registry. **Single source of truth** — the menu and the fetch scripts both read it. |
 | [`data/manifest.json`](data/manifest.json) | Which instruments actually have data. Generated; the app falls back to probing if it is missing. |
 | [`scripts/fetch-data.js`](scripts/fetch-data.js) | Prices from Tiingo, 1990→today, schema v1. Refuses to shrink a file. |

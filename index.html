@@ -6,6 +6,7 @@
     <title>Chronoticker — Portfolio Backtester</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
     <meta name="theme-color" content="#0a0d1c">
+    <script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
     <meta name="description" content="Backtest any allocation against the market — with time-weighted and money-weighted returns kept apart, real T-bill Sharpe, costs, inflation, and a win rate across every start date.">
     <meta property="og:title" content="Chronoticker — Portfolio Backtester">
     <meta property="og:description" content="How would your allocation have performed? With honest metrics, a century of history, and a base rate instead of an anecdote.">
@@ -35,6 +36,7 @@
             <button type="button" role="tab" id="modeDuel" aria-selected="false" aria-controls="duelResults">All at once vs. spread out</button>
         </div>
         <a class="help-link" href="guide.html">Guide</a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Colour theme: auto. Click to change">auto</button>
     </div>
 </header>
 
@@ -321,6 +323,7 @@
     </div>
 </footer>
 
+<script src="assets/theme.js"></script>
 <script type="module" src="assets/app.js"></script>
 </body>
 </html>
