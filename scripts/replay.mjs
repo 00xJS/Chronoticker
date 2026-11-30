@@ -577,6 +577,32 @@ const PROPERTIES = [
         },
     },
     {
+        id: 'duel-friction-includes-the-annual-fee',
+        why: 'The duel table prints one "Paid in friction" figure per side. It reported trading costs only, so a run with a 1% annual fee and no trading cost read $0.00 on both sides. Each side must report the fee it accrued, the all-at-once side must agree with simulate(), and the spread-out side must accrue it the same way on whatever it has invested.',
+        needs: ['SPY'],
+        async run(assert) {
+            const { aligned } = await block(['SPY'], 1827);
+            const opts = { weights: { SPY: 100 }, feeBps: 100 };
+            const d = duel(aligned, { ...opts, total: 120000, deployments: 12 });
+            const sim = simulate(aligned, { ...opts, initial: 120000 });
+            assert(sim.totals.feesPaid > 0, 'simulate charged no fee at 100 bps');
+            assert(d.lump.fees === sim.totals.feesPaid,
+                `all-at-once fees ${d.lump.fees} disagree with simulate ${sim.totals.feesPaid}`);
+            assert(d.dose.fees > 0, `spread-out side reported no fee: ${d.dose.fees}`);
+            // A single instalment IS the all-at-once side, so the two accruals
+            // must agree — which pins the spread-out side's own bookkeeping.
+            const one = duel(aligned, { ...opts, total: 120000, deployments: 1 });
+            assert(Math.abs(one.dose.fees - one.lump.fees) < 1e-6,
+                `one instalment should cost what all-at-once costs: ${one.dose.fees} vs ${one.lump.fees}`);
+            assert(d.lump.costs === 0 && d.dose.costs === 0, 'no trading cost was configured');
+
+            // The fee is a real drag, so reporting it must not change it.
+            const free = duel(aligned, { weights: { SPY: 100 }, total: 120000, deployments: 12 });
+            assert(d.dose.final < free.dose.final, 'the fee did not reduce the spread-out side');
+            assert(free.dose.fees === 0 && free.lump.fees === 0, 'fees reported with no fee configured');
+        },
+    },
+    {
         id: 'deep-history-contains-the-crashes',
         why: 'The deep spine exists so the tool has seen a bad decade. If these are absent the parse is wrong and every long-window claim is worthless.',
         needs: ['USMKT'],

@@ -1365,6 +1365,7 @@ async function runDuel(ctx) {
             // Costs accrue across the window; the wealth series they were paid
             // out of is restated at the window end, so they follow it there.
             side.costs = side.costs * cpiBase / cpiAxis[cpiAxis.length - 1];
+            side.fees = side.fees * cpiBase / cpiAxis[cpiAxis.length - 1];
         }
         d.dose.invested = toReal(d.dose.invested);
         // The stake is committed on the FIRST bar, so it inflates forward from
@@ -1418,7 +1419,11 @@ async function runDuel(ctx) {
         ${row('Volatility', 'risk', pct(d.lump.metrics.vol), pct(d.dose.metrics.vol), cmp(d.lump.metrics.vol, d.dose.metrics.vol, false))}
         ${row('Sharpe', 'risk-adjusted', d.lump.metrics.sharpe.toFixed(2), d.dose.metrics.sharpe.toFixed(2), cmp(d.lump.metrics.sharpe, d.dose.metrics.sharpe))}
         ${row('Worst day', 'risk', signed(d.lump.metrics.worst), signed(d.dose.metrics.worst), cmp(d.lump.metrics.worst, d.dose.metrics.worst))}
-        ${row('Paid in friction', 'cost', usdc(d.lump.costs), usdc(d.dose.costs), cmp(d.lump.costs, d.dose.costs, false))}
+        ${/* Trading costs AND the annual fee, as on the backtest's tile of the
+              same name. Costs alone printed $0.00 on both sides under a chip
+              reading "1.00% annual fee". */''}
+        ${row('Paid in friction', 'cost', usdc(d.lump.costs + d.lump.fees), usdc(d.dose.costs + d.dose.fees),
+            cmp(d.lump.costs + d.lump.fees, d.dose.costs + d.dose.fees, false))}
     </tbody>`;
 
     // ── Narrative, generated from the data rather than asserted ──

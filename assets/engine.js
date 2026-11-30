@@ -721,7 +721,7 @@ export function duel(aligned, {
     const cost = costBps / 10000;
     const feeDaily = feeBps / 10000 / ANNUALIZATION.sessions;
 
-    let cash = total, deployed = 0, costsPaid = 0;
+    let cash = total, deployed = 0, costsPaid = 0, feesPaid = 0;
     let lastDeploy = 0, lastReb = 0;
     const wealth = new Array(n), invested = new Array(n);
     const navUnits = total, nav = new Array(n);   // wealth-based NAV, starts at 1
@@ -738,7 +738,14 @@ export function duel(aligned, {
     const tranches = [];                          // deployment ledger
 
     for (let t = 0; t < n; t++) {
-        if (feeDaily > 0 && t > 0) syms.forEach(s => units[s] *= (1 - feeDaily));
+        if (feeDaily > 0 && t > 0) {
+            // Same accrual as simulate(): charged on what is invested, valued
+            // at this bar, and counted so the friction row can report it.
+            let before = 0;
+            syms.forEach(s => before += units[s] * aligned.prices[s][t]);
+            feesPaid += before * feeDaily;
+            syms.forEach(s => units[s] *= (1 - feeDaily));
+        }
         if (rfDaily && t > 0 && cash > 0) cash *= (1 + (rfDaily[t] ?? 0));
 
         let held = 0; syms.forEach(s => held += units[s] * aligned.prices[s][t]);
@@ -787,10 +794,11 @@ export function duel(aligned, {
             // row stays nominal while the rest of the table is deflated.
             wealth: lump.equity, nav: lump.nav, metrics: lumpM, flows: lump.flows,
             final: lump.equity[n - 1], irr: xirr(lump.flows), costs: lump.totals.costsPaid,
+            fees: lump.totals.feesPaid,
         },
         dose: {
             wealth, invested, nav, metrics: doseM, tranches, flows,
-            final: wealth[n - 1], irr: xirr(flows), costs: costsPaid,
+            final: wealth[n - 1], irr: xirr(flows), costs: costsPaid, fees: feesPaid,
             deployed, fullyInvestedAt: deployed >= deployments ? lastDeploy : null,
             cashLeft: cash,
         },
